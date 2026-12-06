@@ -45,7 +45,8 @@ public enum AiModel
     Gemini31FlashLite,
     Grok47,
     Grok46,
-    Grok43
+    Grok43,
+    Gemini4Neon
 }
 
 public static class AiModelExtensions

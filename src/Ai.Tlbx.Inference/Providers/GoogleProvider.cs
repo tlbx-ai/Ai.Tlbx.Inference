@@ -603,10 +603,10 @@ internal sealed class GoogleProvider : IProvider
 
         var generationConfig = new JsonObject();
 
-        var isArgon = request.ModelApiName.StartsWith("gemini-4-", StringComparison.Ordinal);
-        if (isArgon && (request.Temperature.HasValue || request.TopP.HasValue))
+        var isGemini4 = request.ModelApiName.StartsWith("gemini-4-", StringComparison.Ordinal);
+        if (isGemini4 && (request.Temperature.HasValue || request.TopP.HasValue))
         {
-            throw new ArgumentException("Gemini 4 Argon does not support temperature or top-p sampling controls.", nameof(request));
+            throw new ArgumentException("Gemini 4 models do not support temperature or top-p sampling controls.", nameof(request));
         }
         if (request.Temperature.HasValue)
         {
@@ -635,7 +635,7 @@ internal sealed class GoogleProvider : IProvider
 
         if (request.ReasoningEffort is not null || request.ThinkingBudget.HasValue)
         {
-            if (request.ModelApiName.StartsWith("gemini-3", StringComparison.Ordinal) || isArgon)
+            if (request.ModelApiName.StartsWith("gemini-3", StringComparison.Ordinal) || isGemini4)
             {
                 var level = request.ReasoningEffort ?? MapThinkingBudget(request.ThinkingBudget!.Value);
                 if (level is not ("low" or "medium" or "high"))
@@ -681,7 +681,9 @@ internal sealed class GoogleProvider : IProvider
             tools.Add((JsonNode)new JsonObject { ["function_declarations"] = declarations });
         }
 
-        if (request.EnableWebSearch || request.Grounding?.EnableWebSearch == true)
+        var hasFunctionTools = request.Tools is { Count: > 0 };
+        var hasWebSearch = request.EnableWebSearch || request.Grounding?.EnableWebSearch == true;
+        if (hasWebSearch)
         {
             tools.Add((JsonNode)new JsonObject { ["googleSearch"] = new JsonObject() });
         }
@@ -689,6 +691,11 @@ internal sealed class GoogleProvider : IProvider
         if (tools.Count > 0)
         {
             body["tools"] = tools;
+        }
+
+        if (hasFunctionTools && hasWebSearch)
+        {
+            body["toolConfig"] = new JsonObject { ["includeServerSideToolInvocations"] = true };
         }
 
         return body;

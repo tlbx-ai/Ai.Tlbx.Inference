@@ -144,6 +144,11 @@ public static class AiModelCatalog
                 ModelEndpointFamily.GoogleGenerateContent, true, false, false, 2048, 4096,
                 requiresReasoningBudgetHeadroom: true,
                 notes: "Unified input/output window. REST output cap 32,768; streaming cap 65,536. Long decodes need explicit continuation."),
+            [AiModel.Gemini4Neon] = Create(
+                AiModel.Gemini4Neon, "gemini-4-neon", "Gemini 4 Neon", ProviderType.Google, 1048576,
+                ModelEndpointFamily.GoogleGenerateContent, true, false, false, 2048, 4096,
+                requiresReasoningBudgetHeadroom: true,
+                notes: "Unified input/output window. Output cap 65,536. Supports low/medium/high thinking levels."),
             [AiModel.Gemini38Flash] = Create(
                 AiModel.Gemini38Flash, "gemini-3.8-flash", "Gemini 3.8 Flash", ProviderType.Google, 1048576,
                 ModelEndpointFamily.GoogleGenerateContent, true, false, false, 2048, 4096,

@@ -10,6 +10,7 @@ public sealed class GoogleMaintenanceTests
 {
     [Theory]
     [InlineData("gemini-4-argon", "low", "LOW")]
+    [InlineData("gemini-4-neon", "medium", "MEDIUM")]
     [InlineData("gemini-3.8-flash", "medium", "MEDIUM")]
     [InlineData("gemini-3.5-flash-lite", "high", "HIGH")]
     public async Task Completion_UsesThinkingLevelForModernGemini(string model, string effort, string level)

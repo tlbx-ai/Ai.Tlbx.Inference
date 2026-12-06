@@ -136,6 +136,7 @@ public static class AiModelCostCatalog
             [AiModel.ClaudeSonnet55] = Anthropic("claude-sonnet-5-5", 2m, 2.5m, 0.10m, 10m),
             [AiModel.ClaudeHaiku55] = Anthropic("claude-haiku-5-5", 0.1m, 0.125m, 0.01m, 0.5m) with { LongContextStartsAtTokens = 100001, LongContextInputMultiplier = 5m, LongContextOutputMultiplier = 5m },
             [AiModel.Gemini4Argon] = Google("gemini-4-argon", 4m, 0.20m, 20m),
+            [AiModel.Gemini4Neon] = Google("gemini-4-neon", 3m, 0.15m, 15m),
             [AiModel.Gemini38Flash] = Google("gemini-3.8-flash", 1.5m, 0.15m, 7.5m),
             [AiModel.Gemini35FlashLite] = Google("gemini-3.5-flash-lite", 0.30m, 0.03m, 2.50m),
             [AiModel.Gemini31FlashLite] = Google("gemini-3.1-flash-lite", 0.25m, 0.025m, 1.50m),
