@@ -2,6 +2,9 @@ namespace Ai.Tlbx.Inference.IntegrationTests;
 
 internal static class LiveTestManifest
 {
+    public const string DecisionAcceptanceOptIn = "AI_TLBX_RUN_DECISIONS";
+    public static IReadOnlyList<DecisionModelDescriptor> Decisions => DecisionModelCatalog.All;
+
     // Separate opt-in: never included merely because a provider API key is configured.
     public const string NativeCompactionAcceptanceOptIn = "AI_TLBX_RUN_NATIVE_COMPACTION_ACCEPTANCE";
     public const decimal NativeCompactionAcceptanceBudgetUsd = .50m;

@@ -15,6 +15,7 @@ Dual-targeted .NET 10 / .NET 11 AI inference client for OpenAI, Anthropic, Googl
 - **Tool calling** — unified tool loop with streaming support, lives once in the facade
 - **Hosted agents** — OpenAI Agents API sessions with an OpenAI-hosted workspace, live events, web search, and service-side HTTP MCP
 - **Embeddings** — OpenAI and Google embedding models with batch support
+- **Native decisions** — named predicates, choices and scores over shared evidence with probability distributions and token costs
 - **Image generation and editing** — GPT Image 2.5 Sunburst/Flare and Google Nano Banana 2.1, with multiple reference images
 - **Token metering** — `TokenUsage` on every response, with reasoning retained as a diagnostic subset of billed output tokens
 - **Grounded search** — provider-native web/X/image search with normalized citations, images, search queries, and billable tool usage
@@ -213,6 +214,62 @@ Console.WriteLine($"Tokens + hosted search: {cost.ProviderCost} {cost.Currency}"
 `GroundingOptions` enables hosted search as an optional model tool: the model decides whether the request needs it. OpenAI and xAI also support `EnableImageSearch`; xAI supports `EnableXSearch`. Google and Anthropic normalize their cited web results into the same `GroundingResult`. The legacy `EnableWebSearch` and `EnableXSearch` request flags remain supported as simple shorthands.
 
 `GroundingResult` is preserved by ordinary completions, typed completions, tool loops, and the final `CompletedEvent` from tool streaming. `GroundingUsage` contains the provider-reported or protocol-derived billable search counts. The model cost catalog includes current hosted-tool list rates so search costs can be added to token costs without guessing from answer text.
+
+### Native decisions
+
+Use `DecideAsync` to evaluate independent questions in one request. Choose a model explicitly from
+`DecisionModelCatalog.All`. No chat completion or tool loop runs.
+
+| Model | Endpoint | Questions | Score levels |
+|---|---|---:|---:|
+| `DecisionModel.Gpt6Luna` | [OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions) | 1–400 | 2–10 |
+| `DecisionModel.GeminiDecision1` | [Gemini Developer API](https://ai.google.dev/gemini-api/docs/decisions) | 1–1,000 | 2–255 |
+| `DecisionModel.GeminiDecision2` | Gemini Developer API or [Vertex AI](https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions) | 1–1,000 | 2–255 |
+
+```csharp
+var result = await client.DecideAsync(new DecisionRequest
+{
+    Model = DecisionModel.GeminiDecision2,
+    Input = "I was charged twice for one order.",
+    Questions =
+    [
+        new PredicateQuestion("duplicate", "Does the customer report a duplicate charge?"),
+        new ChoiceQuestion("team", "Who should handle the request?", new()
+        {
+            ["billing"] = "Payments and refunds",
+            ["shipping"] = "Delivery and tracking",
+            ["other"] = "All other requests"
+        }),
+        new ScoreQuestion("severity", "How serious is the issue?", ["Minor", "Moderate", "Severe"])
+    ]
+});
+
+if (result.Answers["team"] is ChoiceAnswer team)
+    Console.WriteLine($"{team.Choice} (billing probability {team.Probabilities["billing"]:P1})");
+if (result.Answers["duplicate"] is PredicateAnswer duplicate)
+    Console.WriteLine($"P(duplicate) = {duplicate.Probability:P1}");
+if (result.Answers["severity"] is ScoreAnswer severity)
+    Console.WriteLine($"Expected severity = {severity.Score:F2}");
+Console.WriteLine(result.Usage.EstimateCost(result.Model).ProviderCost);
+```
+
+Each name must be unique. For portability use 1–64 ASCII letters, digits, underscores or hyphens.
+Choices take 2–255 named options. Score levels start at zero and the result can be fractional.
+`GetPredicate`, `GetChoice` and `GetScore` require the expected answer type. Check `Answers[name]`
+for `RefusalAnswer` when handling OpenAI refusals. A refusal applies only to its question.
+Confidence is provider-defined and can be absent, including on OpenAI predicates. Gemini Decision 1
+uses the largest level probability for score confidence. Decision 2 accounts for the spread of the distribution.
+
+For multimodal input, use `new DecisionInput(new DecisionText("Inspect"), new DecisionMedia("image/png", bytes))`.
+Pass a URI with `new DecisionMedia("image/png", Uri: imageUri)`. A `DecisionJson` wraps a `JsonElement`
+and sends native JSON on OpenAI or serialized text on Google. Keep the document alive through the call.
+Google also accepts PDF, audio and video. Vertex service accounts require Decision 2 and location
+`global`, `eu` or `us`. No automatic region or provider fallback occurs.
+
+OpenAI accepts `DecisionInput.FromMessages(messages)` for conversation and function-call history.
+Use `Images` on a question for reference images. Set `PromptCacheKey` to partition cache reuse,
+`CacheBreakpoint` on shared text or images to mark boundaries, and `ExplicitCacheOnly` to disable
+the implicit boundary. Input usage already includes cache reads and writes.
 
 ### Structured Output
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.12.0 - 2026-12-16
+
+- Add `IAiInferenceClient.DecideAsync` for GPT-6 Luna, Gemini Decision 1 and Gemini Decision 2, including Vertex AI for Decision 2.
+- Evaluate multiple named predicates, choices and ordered scores in one request. Preserve probability distributions, provider confidence, per-question refusals and cache-aware token costs.
+- Support shared text, JSON and images, OpenAI conversation and function history, question images and prompt caching, plus Google PDF, audio and video inputs.
+
 ## 2.10.0 - 2026-11-12
 
 - Add native GPT Responses compaction, exact input-token counting and pricing-aware automatic context admission before every tool iteration.

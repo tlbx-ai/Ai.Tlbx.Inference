@@ -124,6 +124,39 @@ if (nativeResult.Content != "native AOT passed" || nativeResult.CompactionState?
     throw new InvalidOperationException("Native checkpoint or append-only journal failed.");
 Console.WriteLine("Native compaction/counting, complete-window replay and observer mocks passed.");
 
+using var decisionHttp = new HttpClient(new DecisionAuditHandler());
+IAiInferenceClient decisions = new AiInferenceClient(decisionHttp, options);
+using var evidence = JsonDocument.Parse("""{"order":123}""");
+foreach (var descriptor in DecisionModelCatalog.All)
+{
+    var decision = await decisions.DecideAsync(new DecisionRequest
+    {
+        Model = descriptor.Model,
+        Input = new DecisionInput(new DecisionJson(evidence.RootElement), new DecisionText("Paid twice")),
+        Questions = [new ChoiceQuestion("team", "Where?", new() { ["billing"] = "Payments", ["other"] = "" })]
+    });
+    if (decision.GetChoice("team").Probabilities["billing"] != 0.9 ||
+        decision.Usage.EstimateCost(decision.Model).ProviderCost != 0.000001m)
+        throw new InvalidOperationException("Native decision parsing or billing failed.");
+}
+Console.WriteLine("Native Decisions mocks passed for OpenAI and Google.");
+
+internal sealed class DecisionAuditHandler : HttpMessageHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        using var doc = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+        var openAi = request.RequestUri!.Host == "api.openai.com";
+        var questions = doc.RootElement.GetProperty("questions");
+        var question = openAi ? questions[0] : questions.GetProperty("team");
+        if (question.GetProperty("type").GetString() != "choice") throw new InvalidOperationException("Invalid decision type.");
+        var json = openAi
+            ? """{"answers":[{"name":"team","type":"choice","choice":"billing","confidence":0.9,"probabilities":[{"value":"billing","probability":0.9},{"value":"other","probability":0.1}]}],"usage":{"input_tokens":10,"output_tokens":0}}"""
+            : """{"answers":{"team":{"type":"choice","choice":"billing","confidence":0.9,"probabilities":{"billing":0.9,"other":0.1}}},"usage":{"total_input_tokens":10,"total_output_tokens":0}}""";
+        return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json) };
+    }
+}
+
 public sealed record WeatherInfo
 {
     public required string City { get; init; }

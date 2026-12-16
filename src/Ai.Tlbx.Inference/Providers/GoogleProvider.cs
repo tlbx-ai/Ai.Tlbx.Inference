@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 
 namespace Ai.Tlbx.Inference.Providers;
 
-internal sealed class GoogleProvider : IProvider
+internal sealed partial class GoogleProvider : IProvider, IDecisionProvider
 {
     private readonly ProviderRequestContext _context;
     private readonly GoogleTokenProvider? _tokenProvider;

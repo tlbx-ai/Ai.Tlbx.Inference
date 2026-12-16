@@ -106,6 +106,23 @@ public static class TokenCostCalculator
 
 public static class AiModelCostCatalog
 {
+    private static readonly IReadOnlyDictionary<DecisionModel, TokenCostRates> DecisionRates =
+        new Dictionary<DecisionModel, TokenCostRates>
+        {
+            [DecisionModel.Gpt6Luna] = Create("openai", DecisionModel.Gpt6Luna.ToApiName(), 0.10m, 0.01m, 0.125m, 0m),
+            [DecisionModel.GeminiDecision1] = Create("google", DecisionModel.GeminiDecision1.ToApiName(), 0.10m, null, null, 0m),
+            [DecisionModel.GeminiDecision2] = Create("google", DecisionModel.GeminiDecision2.ToApiName(), 0.10m, null, null, 0m)
+        };
+
+    public static bool TryGetRates(DecisionModel model, out TokenCostRates rates)
+        => DecisionRates.TryGetValue(model, out rates!);
+
+    public static TokenCostRates GetRates(DecisionModel model)
+        => TryGetRates(model, out var rates) ? rates : throw new ArgumentOutOfRangeException(nameof(model));
+
+    public static TokenCostEstimate EstimateCost(this TokenUsage usage, DecisionModel model, decimal markupPercent = 0m)
+        => TokenCostCalculator.Estimate(usage, GetRates(model), markupPercent);
+
     private static readonly IReadOnlyDictionary<AiModel, TokenCostRates> _aiModelRates =
         new Dictionary<AiModel, TokenCostRates>
         {

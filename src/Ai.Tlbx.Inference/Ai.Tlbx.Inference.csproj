@@ -4,13 +4,13 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Ai.Tlbx.Inference</RootNamespace>
     <PackageId>Ai.Tlbx.Inference</PackageId>
-    <Description>Trim-friendly .NET AI inference client for OpenAI, Anthropic, Google, and xAI with streaming, document attachments, structured output, tool calling, embeddings, and image generation.</Description>
+    <Description>Trim-friendly .NET AI inference client for OpenAI, Anthropic, Google, and xAI with native decisions, streaming, document attachments, structured output, tool calling, embeddings, and image generation.</Description>
     <PackageProjectUrl>https://github.com/tlbx-ai/Ai.Tlbx.Inference</PackageProjectUrl>
     <RepositoryUrl>https://github.com/tlbx-ai/Ai.Tlbx.Inference</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>ai;inference;openai;anthropic;google;gemini;xai;grok;llm;embeddings;tool-calling;streaming;attachments;aot;trimming</PackageTags>
+    <PackageTags>ai;inference;openai;anthropic;google;gemini;xai;grok;llm;decisions;embeddings;tool-calling;streaming;attachments;aot;trimming</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Add beta OpenAI hosted-agent sessions, streaming, saved items, cancellation and service-side MCP through the inference facade. Dual-target .NET 10 and .NET 11. The separate web playground is not included in this package.</PackageReleaseNotes>
+    <PackageReleaseNotes>DecideAsync adds native OpenAI GPT-6 Luna and Google Gemini Decision 1 and 2 support. Evaluate named predicates, choices and scores with probabilities, multimodal evidence and token costs on .NET 10 and 11.</PackageReleaseNotes>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>CS1591</NoWarn>

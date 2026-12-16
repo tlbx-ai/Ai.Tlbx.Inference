@@ -4,7 +4,7 @@ using System.Net.Http.Headers;
 
 namespace Ai.Tlbx.Inference.Providers;
 
-internal sealed class OpenAiProvider : OpenAiCompatibleProvider
+internal sealed partial class OpenAiProvider : OpenAiCompatibleProvider, IDecisionProvider
 {
     public OpenAiProvider(ProviderRequestContext context) : base(context)
     {

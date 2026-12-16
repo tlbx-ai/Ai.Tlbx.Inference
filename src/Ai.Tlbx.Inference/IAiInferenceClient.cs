@@ -4,6 +4,10 @@ namespace Ai.Tlbx.Inference;
 
 public interface IAiInferenceClient
 {
+    /// <summary>Evaluate independent named questions against shared input using a native Decisions endpoint.</summary>
+    Task<DecisionResponse> DecideAsync(DecisionRequest request, CancellationToken ct = default)
+        => throw new NotSupportedException("This client does not implement native decisions.");
+
     Task<CompactionResponse> CompactAsync(CompactionRequest request, CancellationToken ct = default);
     Task<int> CountInputTokensAsync(CompletionRequest request, IReadOnlyList<ToolDefinition>? tools = null, CancellationToken ct = default);
 
